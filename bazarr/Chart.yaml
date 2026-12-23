@@ -1,0 +1,8 @@
+apiVersion: v2
+appVersion: "1.6.2"
+description: Subtitle manager for media libraries - scans library folders and
+  downloads subtitles from configured providers (built-in SubsDump provider
+  since 1.6.1), writing sidecar files next to the media.
+name: bazarr
+type: application
+version: 0.1.0

@@ -1,0 +1,77 @@
+olaresManifest.version: '0.12.0'
+olaresManifest.type: app
+apiVersion: 'v3'
+
+workloadReplicas:
+  bazarr: 1
+
+metadata:
+  name: bazarr
+  appid: bazarr
+  title: Bazarr
+  description: Subtitle manager for media libraries, with SubsDump provider support
+  # Default icon OK for a private packaging; swap for a market-ready icon only
+  # if this ever gets published.
+  icon: https://app.cdn.olares.com/appstore/default/defaulticon.webp
+  version: '0.1.0'
+  categories:
+  - Utilities
+  - Utilities_v112
+
+entrances:
+- name: bazarr
+  host: bazarr-svc
+  port: 6767
+  title: Bazarr
+  # Olares sign-in gate; Bazarr keeps its own admin login on top (see README -
+  # it can be disabled in Bazarr settings for single sign-in).
+  authLevel: private
+  openMethod: window
+
+spec:
+  versionName: '1.6.2'
+  fullDescription: |
+    Bazarr scans your media libraries and downloads subtitles from configured
+    providers - including the built-in SubsDump provider (Bazarr 1.6.1+) -
+    and writes sidecar files (.srt / .ssa) next to the media. Media servers
+    that read sidecars (including Jellyfin-compatible ones) then serve them.
+
+    This Olares packaging mounts your External (NAS) media share into the
+    container so Bazarr sees - and writes to - the same folders your media
+    server serves. It also marks port 8080 opaque for linkerd so it can talk
+    plaintext HTTP to other apps' services in-cluster (e.g. SubsDump), which
+    the mesh otherwise rejects with 504.
+
+    You configure providers, languages and library paths in Bazarr's own UI
+    after first start; nothing is sent anywhere except the providers you add.
+  upgradeDescription: |
+    v0.1.0: Initial port of Bazarr 1.6.2 (linuxserver image) for Olares:
+    userspace /config, External media-share mount, in-cluster reach to
+    SubsDump via linkerd opaque-ports, private entrance.
+  developer: Bazarr team / linuxserver.io
+  submitter: abidals
+  website: https://bazarr.media/
+  sourceCode: https://github.com/Bazarr/Bazarr
+  license:
+  - text: GPL-3.0-or-later
+    url: https://github.com/Bazarr/Bazarr/blob/master/LICENSE
+  supportArch:
+  - amd64
+  - arm64
+  requiredCpu: 250m
+  limitedCpu: "2"
+  requiredMemory: 512Mi
+  limitedMemory: 1Gi
+  requiredDisk: 1Gi
+  # spec.runAsUser intentionally OFF: the linuxserver entrypoint starts as
+  # root, prepares /config ownership, then drops to PUID/PGID (1000).
+permission:
+  appData: true
+  externalData: true
+
+options:
+  apiTimeout: 0
+  dependencies:
+  - name: olares
+    version: '>=1.12.6-0'
+    type: system

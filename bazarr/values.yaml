@@ -1,0 +1,10 @@
+# Bazarr chart values.
+workloads:
+  bazarr:
+    replicaCount: 1
+
+media:
+  # Subdirectory UNDER the External storage base (.Values.sharedlib) that holds
+  # your media libraries - the same folder your media server mounts (Silo uses
+  # "Media"). Bazarr mounts it at /mnt/media/Media inside the container.
+  subPath: Media
